@@ -1,0 +1,18 @@
+{
+  "name": "riacho-solar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Riacho Solar — site institucional, loja e painéis. Riacho das Almas/PE.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "semear": "node ferramentas/semear.cjs",
+    "imagens": "node ferramentas/buscar-imagens.cjs",
+    "backup": "node ferramentas/backup.cjs",
+    "test": "node testar-site.cjs && node testar-paineis.cjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0"
+  }
+}

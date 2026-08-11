@@ -1,0 +1,7 @@
+node_modules/
+dados/
+backups/
+*.log
+.env
+.DS_Store
+assets/img/banco/creditos.json

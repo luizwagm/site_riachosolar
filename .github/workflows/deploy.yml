@@ -1,0 +1,129 @@
+# ==========================================================================
+#  Riacho Solar — provar e entregar
+#
+#  Dois trabalhos em sequência: PROVAR e ENTREGAR. O segundo só existe se o
+#  primeiro passar (`needs`), então suíte vermelha não vira site no ar.
+#
+#  A CHAVE DESTE WORKFLOW NÃO DÁ SHELL: no servidor ela está presa a um
+#  `command="…/ci/entregar.sh"` com `restrict` — sem shell, sem túnel, sem PTY.
+#  Se ela vazar, o máximo que faz é reentregar ESTE site.
+# ==========================================================================
+name: Provar e entregar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: entrega-riachosolar
+  cancel-in-progress: false
+
+jobs:
+  provar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: Todo JavaScript compila
+        run: |
+          erros=0
+          while IFS= read -r f; do
+            node --check "$f" || { echo "ERRO de sintaxe: $f"; erros=1; }
+          done < <(git ls-files '*.js' '*.cjs')
+          exit $erros
+
+      - name: Todo shell script compila
+        run: |
+          erros=0
+          while IFS= read -r f; do
+            bash -n "$f" || { echo "ERRO de sintaxe: $f"; erros=1; }
+          done < <(git ls-files '*.sh')
+          exit $erros
+
+      # Um `.sh` com fim de linha do Windows não roda no Linux, e a mensagem
+      # que aparece ("bad interpreter: /bin/sh^M") não diz o que fazer.
+      - name: Nenhum script com fim de linha do Windows
+        run: |
+          if git ls-files '*.sh' '*.service' | xargs grep -lP '\r$' 2>/dev/null | grep .; then
+            echo "Os arquivos acima têm CRLF — o bash não roda assim."
+            exit 1
+          fi
+          echo "todos com LF"
+
+      # O CSS não tem compilador, então isto é o que existe: chaves balanceadas
+      # e nenhuma variável usada sem ser definida. A segunda checagem nasceu de
+      # um caso real em outro projeto — `var(--laranja)` em quinze lugares, e a
+      # variável não existia em nenhum. Declaração inválida some em silêncio.
+      - name: CSS sem chave solta e sem variável fantasma
+        run: |
+          node -e "
+          const fs=require('fs');
+          let mau=0;
+          for (const f of ['assets/css/estilo.css','assets/css/painel.css']) {
+            const s=fs.readFileSync(f,'utf8');
+            const a=(s.match(/{/g)||[]).length, b=(s.match(/}/g)||[]).length;
+            if (a!==b) { console.log(f+': chaves desbalanceadas ('+a+' vs '+b+')'); mau=1; }
+            const def=new Set([...s.matchAll(/--([a-z0-9-]+)\s*:/g)].map(m=>m[1]));
+            const uso=new Set([...s.matchAll(/var\(--([a-z0-9-]+)/g)].map(m=>m[1]));
+            const orfas=[...uso].filter(v=>!def.has(v));
+            if (orfas.length) { console.log(f+': variáveis nunca definidas → '+orfas.join(', ')); mau=1; }
+          }
+          process.exit(mau);
+          "
+
+      - name: Semear o banco de prova
+        run: BANCO=/tmp/prova.db node ferramentas/semear.cjs
+
+      - name: Suíte do site e dos painéis
+        run: npm test
+
+  entregar:
+    needs: provar
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Preparar a chave e o host conhecido
+        env:
+          CHAVE: ${{ secrets.SSH_CHAVE_ENTREGA }}
+          HOST_CONHECIDO: ${{ secrets.SSH_HOST_CONHECIDO }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$CHAVE" > ~/.ssh/id_entrega
+          chmod 600 ~/.ssh/id_entrega
+          # Host FIXADO, não aceito na hora: com StrictHostKeyChecking=no,
+          # qualquer servidor no meio do caminho receberia a conexão e a chave.
+          printf '%s\n' "$HOST_CONHECIDO" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Pedir a entrega
+        env:
+          DESTINO: ${{ secrets.SSH_DESTINO }}
+        run: |
+          set -o pipefail
+          ssh -T -i ~/.ssh/id_entrega \
+              -o BatchMode=yes -o ConnectTimeout=20 \
+              -o StrictHostKeyChecking=yes \
+              "$DESTINO" 2>&1 | tee saida-da-entrega.txt
+
+      - name: Guardar o log da entrega
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-da-entrega
+          path: saida-da-entrega.txt
+          retention-days: 30
+          if-no-files-found: ignore

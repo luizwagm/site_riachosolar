@@ -1,0 +1,15 @@
+# ==========================================================================
+#  Permissao MINIMA para o deploy religar o proprio servico.
+#  sudo cp ci/sudoers-riachosolar /etc/sudoers.d/riachosolar
+#  sudo chmod 440 /etc/sudoers.d/riachosolar
+#  sudo visudo -c            <-- confira ANTES de sair da sessao
+#
+#  Sem curinga e sem shell: se a chave do GitHub vazar, o maximo que ela faz e
+#  religar ESTE servico. Nao apaga arquivo, nao le /etc/shadow, nao vira root.
+# ==========================================================================
+deploy ALL=(root) NOPASSWD: /usr/bin/systemctl start riachosolar, \
+                            /usr/bin/systemctl stop riachosolar, \
+                            /usr/bin/systemctl restart riachosolar, \
+                            /usr/bin/systemctl is-active riachosolar, \
+                            /usr/bin/systemctl status riachosolar, \
+                            /usr/bin/systemctl show riachosolar
