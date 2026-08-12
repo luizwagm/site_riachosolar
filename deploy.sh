@@ -51,7 +51,11 @@ else
 fi
 
 t "1/7  Cópia do banco antes de mexer"
-mkdir -p "$BACKUP_DIR"
+# As DUAS pastas, e antes de tudo. Elas estão no .gitignore, então não vêm no
+# clone — e sob `ProtectSystem=strict` o serviço não consegue criá-las sozinho:
+# o disco inteiro está somente-leitura e só estes caminhos são exceção. Criar
+# aqui, como `deploy` e fora da caixa de areia, é o que faz a exceção existir.
+mkdir -p dados "$BACKUP_DIR"
 if [ -f dados/site.db ]; then
   CARIMBO="$(date +%Y%m%d-%H%M%S)"
   # `.backup` do sqlite3 e não `cp`: com o WAL ligado, copiar o arquivo no meio

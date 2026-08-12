@@ -5,7 +5,10 @@
 # ==========================================================================
 [Unit]
 Description=Riacho Solar — site, loja e paineis
-After=network-headless.target network.target
+After=network-online.target
+# Datilografei "network-headless.target" aqui, que nao existe. O systemd ignora
+# alvo desconhecido em After= sem reclamar — o servico so subiria cedo demais,
+# de vez em quando, e a falha pareceria intermitente.
 Wants=network-online.target
 
 [Service]
@@ -29,7 +32,17 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/www/projetos/Riacho-Solar/dados /var/www/projetos/Riacho-Solar/backups
+# O HIFEN NA FRENTE NAO E ENFEITE.
+# Com ProtectSystem=strict o disco inteiro fica somente-leitura e so estes
+# caminhos voltam a ser gravaveis. Sem o hifen, um caminho que ainda NAO EXISTE
+# faz o systemd falhar ao montar a caixa de areia, e o servico morre com
+# 226/NAMESPACE — codigo que nao diz nada sobre pasta faltando.
+#
+# Foi o que aconteceu na primeira instalacao: backups/ esta no .gitignore,
+# entao nao vem no clone, e o servico nem chegou a executar o Node.
+# Com o hifen, o caminho ausente e ignorado e a pasta e criada no primeiro uso.
+ReadWritePaths=-/var/www/projetos/Riacho-Solar/dados
+ReadWritePaths=-/var/www/projetos/Riacho-Solar/backups
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true

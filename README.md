@@ -40,6 +40,13 @@ sorteada, não fixa no código. Guarde-a e troque em `/admin/usuarios/`.
 
 ## Instalar no servidor (uma vez)
 
+> **Crie `dados/` e `backups/` antes de ligar o serviço.** As duas estão no
+> `.gitignore`, então não vêm no clone — e sob `ProtectSystem=strict` o serviço
+> não consegue criá-las: o disco está somente-leitura e só elas são exceção.
+> Sem elas o serviço morre com `226/NAMESPACE`, código que não diz nada sobre
+> pasta faltando. O `deploy.sh` já cria as duas; é só a primeira instalação que
+> precisa disso à mão.
+
 ```sh
 sudo bash nginx/criar_site.sh riachosolar.projetos.luizaugust.me 5196
 sudo cp nginx/riachosolar.service /etc/systemd/system/
