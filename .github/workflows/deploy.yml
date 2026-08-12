@@ -52,6 +52,25 @@ jobs:
           done < <(git ls-files '*.sh')
           exit $erros
 
+      # O MODO DO ARQUIVO É PARTE DO CONTRATO COM O SERVIDOR.
+      # O `command=` do SSH executa o entregar.sh direto; sem o bit de execução
+      # o shell responde "Permission denied" com código 126 — que não diz uma
+      # palavra sobre permissão de arquivo. Aconteceu na primeira entrega: eu
+      # tinha dado `chmod +x` no Windows, onde o git não guarda o bit, e o modo
+      # foi para o repositório como 100644.
+      - name: Os scripts estão marcados como executáveis
+        run: |
+          erros=0
+          for f in ci/entregar.sh deploy.sh verificar.sh nginx/criar_site.sh; do
+            modo=$(git ls-files -s "$f" | cut -d' ' -f1)
+            if [ "$modo" != "100755" ]; then
+              echo "$f está como $modo — deveria ser 100755"
+              echo "  conserto: git update-index --chmod=+x $f"
+              erros=1
+            fi
+          done
+          exit $erros
+
       # Um `.sh` com fim de linha do Windows não roda no Linux, e a mensagem
       # que aparece ("bad interpreter: /bin/sh^M") não diz o que fazer.
       - name: Nenhum script com fim de linha do Windows

@@ -72,11 +72,17 @@ No servidor, a chave pública entra em `~deploy/.ssh/authorized_keys` **presa ao
 script**:
 
 ```
-restrict,command="/var/www/projetos/Riacho-Solar/ci/entregar.sh" ssh-ed25519 AAAA... entrega-riachosolar
+restrict,command="/bin/bash /var/www/projetos/Riacho-Solar/ci/entregar.sh" ssh-ed25519 AAAA... entrega-riachosolar
 ```
 
 `restrict` tira shell, túnel, PTY e encaminhamento. Se a chave vazar, o máximo
 que ela faz é reentregar este site.
+
+> **`/bin/bash` na frente do caminho, e não o script sozinho.** Sem isso o SSH
+> executa o arquivo direto e depende do bit de execução; quando ele falta — e
+> falta toda vez que o repositório passa por uma máquina Windows — a resposta é
+> `Permission denied` com código 126, que não diz nada sobre permissão de
+> arquivo. Com o `bash` na frente, o modo do arquivo deixa de importar.
 
 > **Antes de ligar a chave de verdade**, prenda-a a `command="/bin/echo teste"`
 > e confirme que `ssh ... "cat /etc/shadow"` responde `teste`. Testar direto
