@@ -39,11 +39,31 @@
     return 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
   }
 
+  /* A hora NO LUGAR, a partir do UTC — nunca do relógio de quem executa.
+     ------------------------------------------------------------------
+     Este é o defeito que foi para produção: eu lia `getHours()`, que devolve a
+     hora LOCAL DO PROCESSO, e somava um fuso fixo de −3. Funcionava na minha
+     máquina, que está em horário de Brasília. No servidor, que roda em UTC, o
+     sol da página aparecia três horas adiantado: às 9 da manhã o arco mostrava
+     91% do pico, quase meio-dia.
+
+     E o mesmo valeria para o VISITANTE: com `getHours()` no navegador, quem
+     abrisse de Portugal veria o sol de Riacho das Almas na hora de Lisboa. O
+     arco é sobre o céu DAQUI — ele não pode depender de onde está a máquina
+     que o desenha, nem a que serve, nem a que exibe.
+
+     `getUTCHours()` é igual em toda máquina do mundo. Somando o fuso do lugar,
+     o resultado é a hora de Riacho das Almas, sempre. */
+  function horaDoLugar(data, fuso) {
+    var h = data.getUTCHours() + data.getUTCMinutes() / 60 + data.getUTCSeconds() / 3600;
+    return ((h + fuso) % 24 + 24) % 24;
+  }
+
   /* Hora solar verdadeira, em horas decimais.
-     `fuso` é o deslocamento do fuso em horas (Recife = −3). */
+     `fuso` é o deslocamento do fuso em horas (Pernambuco = −3). */
   function horaSolar(data, longitude, fuso) {
     var n = diaDoAno(data);
-    var horaLocal = data.getHours() + data.getMinutes() / 60 + data.getSeconds() / 3600;
+    var horaLocal = horaDoLugar(data, fuso);
     /* 4 minutos por grau de diferença entre a longitude do lugar e a do
        meridiano central do fuso. Riacho das Almas está a ~35,86°O; o meridiano
        de Brasília é 45°O. A diferença dá quase 37 minutos. */
@@ -88,7 +108,10 @@
 
     /* Nascer e pôr em hora de RELÓGIO, não solar: é o que a pessoa confere
        olhando pela janela. */
-    var atraso = hSol - (data.getHours() + data.getMinutes() / 60 + data.getSeconds() / 3600);
+    /* A diferença entre a hora SOLAR e a hora do RELÓGIO daqui. Ela converte o
+       nascer e o pôr — que saem em hora solar — para a hora que a pessoa lê no
+       celular. Também tinha `getHours()` e caiu no mesmo erro. */
+    var atraso = hSol - horaDoLugar(data, fuso);
     var nascer = 12 - meia - atraso;
     var poe = 12 + meia - atraso;
 
@@ -161,7 +184,7 @@
 
   var api = {
     diaDoAno: diaDoAno, declinacao: declinacao, equacaoDoTempo: equacaoDoTempo,
-    horaSolar: horaSolar, altura: altura, meioDia: meioDia,
+    horaSolar: horaSolar, altura: altura, meioDia: meioDia, horaDoLugar: horaDoLugar,
     agora: agora, curvaDoDia: curvaDoDia, corDaHora: corDaHora,
   };
 

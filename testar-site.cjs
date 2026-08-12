@@ -111,6 +111,33 @@ function navegador() {
     checar("a latitude vai para o navegador", dados && JSON.parse(dados[1]).lat < 0,
       dados && dados[1]);
 
+    grupo("3b. o sol não depende do fuso da máquina");
+    /* ESTE GRUPO EXISTE POR CAUSA DE UM DEFEITO QUE FOI PARA PRODUÇÃO.
+       O cálculo lia  — a hora LOCAL DO PROCESSO — e somava um fuso
+       fixo de −3. Na minha máquina, em horário de Brasília, batia. No servidor,
+       em UTC, o sol aparecia três horas adiantado: às 9 da manhã o arco marcava
+       91% do pico. O mesmo valeria para um visitante em outro fuso.
+
+       O teste roda o MESMO instante em três fusos de processo e exige o mesmo
+       resultado. Se alguém voltar a ler o relógio local, isto quebra na hora. */
+    {
+      const instante = "2026-08-12T12:04:00Z";        /* = 09:04 em Brasília */
+      const prog = "const S=require('./assets/js/sol.js');" +
+        "const e=S.agora({latitude:-8.1358,longitude:-35.8619,fuso:-3,data:new Date('" + instante + "')});" +
+        "process.stdout.write(JSON.stringify({p:Math.round(e.potencia*100),a:Math.round(e.progresso*100)," +
+        "n:e.nascer.toFixed(3),s:e.poe.toFixed(3)}));";
+      const saidas = ["UTC", "America/Sao_Paulo", "Asia/Tokyo"].map((tz) =>
+        spawnSync(process.execPath, ["-e", prog],
+          { env: Object.assign({}, process.env, { TZ: tz }), encoding: "utf8" }).stdout);
+      checar("o mesmo instante dá o mesmo sol em UTC, em Brasília e em Tóquio",
+        saidas[0] === saidas[1] && saidas[1] === saidas[2],
+        saidas.join("  |  "));
+      const r = JSON.parse(saidas[0] || "{}");
+      checar("e às 09:04 de Brasília o sol está a ~74% do pico, não a 91%",
+        r.p >= 70 && r.p <= 78, r.p + "%");
+      checar("com o arco em ~29% do caminho", r.a >= 25 && r.a <= 33, r.a + "%");
+    }
+
     grupo("4. SEO");
     checar("um canonical, e só um", (home.match(/rel="canonical"/g) || []).length === 1);
     checar("tem descrição", /<meta name="description" content="[^"]{40,}"/.test(home));
