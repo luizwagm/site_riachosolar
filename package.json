@@ -1,6 +1,6 @@
 {
   "name": "riacho-solar",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Riacho Solar — site institucional, loja e painéis. Riacho das Almas/PE.",
   "main": "server.js",
