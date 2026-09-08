@@ -89,8 +89,9 @@ function arcoSVG() {
 function home() {
   const { estado, svg } = arcoSVG();
   const c = cfgSol();
-  const produtos = Q.todos(
-    "SELECT * FROM produtos WHERE ativo = 1 ORDER BY destaque DESC, ordem, id LIMIT 3");
+  /* A consulta dos produtos saiu junto com a seção da loja (1.1.0): ela rodava
+     a cada visita da home e o resultado não ia mais para lugar nenhum.
+     `cartaoProduto` CONTINUA exportado — a loja em /loja/ usa. */
   const materias = Q.todos(
     "SELECT * FROM materias WHERE publicado = 1 ORDER BY data DESC, id DESC LIMIT 3");
 
@@ -170,15 +171,12 @@ function home() {
   </div>
 </section>
 
-<section class="faixa">
-  <div class="limite">
-    <p class="espinho">${esc(txt("home.loja.chapeu"))}</p>
-    <h2>${esc(txt("home.loja.titulo"))}</h2>
-    <p class="estreito" style="margin-top:12px;color:var(--tinta-2)">${esc(txt("home.loja.texto"))}</p>
-    <div class="vitrine surge" style="margin-top:36px">${produtos.map(cartaoProduto).join("")}</div>
-    <p style="margin-top:32px"><a class="btn btn--vazio" href="/loja/">Ver a loja inteira</a></p>
-  </div>
-</section>
+<!-- A SEÇÃO DA LOJA SAIU DA HOME (1.1.0).
+
+     Os textos dela ("home.loja.chapeu", "home.loja.titulo", "home.loja.texto")
+     continuam no banco e no /admin: apagá-los faria a volta atrás custar a
+     redação de novo, e eles não atrapalham ninguém onde estão. A loja em si
+     continua de pé em /loja/. -->
 
 ${materias.length ? `
 <section class="faixa faixa--areia2">

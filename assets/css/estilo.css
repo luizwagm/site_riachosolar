@@ -468,7 +468,10 @@ details.duvida .corpo { padding: 0 var(--e5) var(--e5); color: var(--tinta-2); }
 .rodape { background: var(--noite-fundo); color: #b9c3dd; padding: var(--e8) 0 var(--e5);
   font-size: var(--t-mini); }
 .rodape__grade { display: grid; gap: var(--e6); }
-@media (min-width: 760px) { .rodape__grade { grid-template-columns: 1.5fr 1fr 1fr 1.2fr; } }
+/* TRÊS colunas desde a 1.1.0, quando a coluna "Loja" saiu do rodapé. Com as
+   quatro medidas antigas, a faixa da direita ficava vazia e as três primeiras
+   espremidas — sobra que só aparece em tela larga, depois de publicado. */
+@media (min-width: 760px) { .rodape__grade { grid-template-columns: 1.5fr 1fr 1.2fr; } }
 .rodape h4 { color: #fff; font-size: var(--t-micro); letter-spacing: .16em;
   text-transform: uppercase; font-family: var(--mono); margin-bottom: var(--e4); }
 .rodape ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }

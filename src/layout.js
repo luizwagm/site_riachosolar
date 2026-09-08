@@ -48,11 +48,14 @@ const dinheiro = (centavos) =>
   "R$ " + (Number(centavos || 0) / 100).toLocaleString("pt-BR",
     { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+/* A LOJA SAIU DAQUI (1.1.0) — e continua funcionando.
+   `/loja/`, `/carrinho/` e `/checkout/` respondem como antes: quem tem o
+   endereço salvo, ou um link que a Riacho mandou, compra igual. O que saiu foi
+   a presença dela na navegação. Para trazê-la de volta, basta a linha. */
 const MENU = [
   ["/", "Início"],
   ["/servicos/", "Serviços"],
   ["/simulador/", "Simulador"],
-  ["/loja/", "Loja"],
   ["/feed/", "Feed"],
   ["/empresa/", "A empresa"],
   ["/contato/", "Contato"],
@@ -190,16 +193,10 @@ function pagina(o) {
           <li><a href="/simulador/">Simulador de economia</a></li>
         </ul>
       </div>
-      <div>
-        <h4>Loja</h4>
-        <ul>
-          <li><a href="/loja/">Todos os produtos</a></li>
-          <li><a href="/loja/?c=Kits">Kits fechados</a></li>
-          <li><a href="/loja/?c=Componentes">Painéis e inversores</a></li>
-          <li><a href="/loja/?c=Bombeamento">Bombeamento solar</a></li>
-          <li><a href="/carrinho/">Meu carrinho</a></li>
-        </ul>
-      </div>
+      <!-- A coluna "Loja" saiu com o item do menu (1.1.0). Ela tinha cinco
+           links e aparecia em TODA página — deixá-la de pé faria a remoção não
+           significar nada. O grid do rodapé passou de quatro colunas para
+           três, no estilo.css. -->
       <div>
         <h4>Contato</h4>
         <ul>

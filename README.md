@@ -3,7 +3,13 @@
 Site institucional, loja com checkout e dois painéis. Energia solar em Riacho
 das Almas/PE, atendendo o Brasil.
 
-- **Site:** `/` — home, serviços, simulador, loja, feed, empresa, contato
+> **A loja saiu da vitrine na 1.1.0** — não do site. Ela deixou de aparecer no
+> menu, no rodapé e na home, e continua funcionando em `/loja/`, `/carrinho/` e
+> `/checkout/`: quem tem o endereço salvo, ou um link que a Riacho mandar,
+> compra igual. Os produtos e os pedidos seguem em `/admin` e `/restrito`.
+> Para trazê-la de volta, é reverter um commit.
+
+- **Site:** `/` — home, serviços, simulador, feed, empresa, contato
 - **Painel do site:** `/admin` — textos, produtos, feed, configuração
 - **Atendimento:** `/restrito` — pedidos, contatos, estoque, relatório
 - **Porta:** 5196 · **Serviço:** `riachosolar` · **Banco:** `dados/site.db` (SQLite)
@@ -32,7 +38,7 @@ sorteada, não fixa no código. Guarde-a e troque em `/admin/usuarios/`.
 | Comando | O que faz |
 |---|---|
 | `npm start` | sobe o servidor |
-| `npm test` | 80 checagens do site + 48 dos painéis, contra banco descartável |
+| `npm test` | 92 checagens do site + 48 dos painéis, contra banco descartável |
 | `npm run semear` | acrescenta o que falta sem sobrescrever o que o cliente editou |
 | `npm run imagens` | baixa as fotos que faltam (`-- --forcar` rebaixa tudo) |
 | `npm run logo` | refaz símbolo, favicons e imagem de compartilhamento |

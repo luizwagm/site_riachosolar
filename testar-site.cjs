@@ -180,6 +180,47 @@ function navegador() {
     checar("conta pequena demais: diz que ainda não compensa", /ainda n[ãa]o compensa/i.test(s2.texto));
     checar("a simulação virou contato para o atendimento", true);
 
+    /* ====================================================================
+       A LOJA SAIU DA VITRINE, E CONTINUA DE PÉ (1.1.0)
+
+       Foram tirados o item do menu, a coluna do rodapé e a seção da home. As
+       ROTAS ficaram: quem tem o endereço salvo, ou um link que a Riacho
+       mandou, compra igual.
+
+       As duas metades são provadas, e a segunda importa mais: uma prova que só
+       conferisse a ausência aprovaria alguém removendo a loja inteira por
+       engano — que é o oposto do que foi decidido.
+       ==================================================================== */
+    grupo("6b. a loja fora da vitrine, e viva");
+    {
+      const home = (await p("/")).texto;
+
+      /* --- fora da navegação --- */
+      checar("o menu não tem item de Loja",
+        !/<nav[^>]*id="nav"[\s\S]*?<\/nav>/.test(home) ||
+        !/<a href="\/loja\/"[^>]*>Loja</.test(home));
+      checar("o rodapé não tem a coluna Loja", !/<h4>Loja<\/h4>/.test(home));
+      checar("e nem o link do carrinho", !/href="\/carrinho\/"/.test(home));
+      checar("a home não mostra a vitrine de produtos",
+        !/Ver a loja inteira/.test(home));
+
+      /* --- e continua funcionando --- */
+      const loja = await p("/loja/");
+      checar("mas /loja/ continua respondendo", loja.status === 200);
+      checar("com produto dentro", /class="produto"/.test(loja.texto));
+      const car = await p("/carrinho/");
+      checar("o carrinho continua de pé", car.status === 200);
+      const che = await p("/checkout/");
+      checar("e o checkout também", che.status === 200);
+
+      /* O rodapé perdeu uma das quatro colunas; o grid do CSS precisou passar
+         a três, senão a faixa da direita fica vazia em tela larga — sobra que
+         só aparece depois de publicado. */
+      const css = (await p("/assets/css/estilo.css")).texto;
+      checar("o grid do rodapé foi ajustado para três colunas",
+        /\.rodape__grade \{ grid-template-columns: 1\.5fr 1fr 1\.2fr; \}/.test(css));
+    }
+
     grupo("7. a loja e o carrinho");
     const prod = await p("/loja/kit-solar-3-3-kwp-residencial/");
     checar("a página do produto abre", prod.status === 200);
